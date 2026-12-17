@@ -1,0 +1,16 @@
+{
+  "name": "portfolio-projects",
+  "version": "1.0.0",
+  "description": "Портфолио проектов студента — итоговый мини-проект (Вариант 17)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "init-db": "node db/init.js"
+  },
+  "author": "Student",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
+  }
+}
