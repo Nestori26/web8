@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Портфолио проектов</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then((reg) => console.log('SW registered:', reg.scope))
+        .catch((err) => console.warn('SW registration failed:', err));
+    });
+  }
+</script>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <h1 class="logo">
+        <span class="logo__icon" aria-hidden="true">📁</span>
+        Портфолио проектов
+      </h1>
+      <button class="btn btn--primary" id="btn-add" type="button" aria-label="Добавить новый проект">
+        + Добавить проект
+      </button>
+    </div>
+  </header>
+
+  <main class="main container">
+    <section class="toolbar" aria-label="Фильтры и поиск">
+      <div class="search-wrap">
+        <label for="search-input" class="visually-hidden">Поиск по названию</label>
+        <input type="search" id="search-input" class="input search-input" placeholder="Поиск по названию…" autocomplete="off" />
+      </div>
+
+      <div class="toolbar__right">
+        <div class="filter-group">
+          <label for="tech-filter" class="filter-label">Технология</label>
+          <select id="tech-filter" class="select" aria-label="Фильтр по технологии">
+            <option value="">Все</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="sort-select" class="filter-label">Сортировка</label>
+          <select id="sort-select" class="select" aria-label="Сортировка проектов">
+            <option value="date_desc">Сначала новые</option>
+            <option value="date_asc">Сначала старые</option>
+            <option value="title_asc">Название А→Я</option>
+            <option value="title_desc">Название Я→А</option>
+          </select>
+        </div>
+
+        <div class="view-toggle" role="group" aria-label="Вид отображения">
+          <button type="button" class="view-btn is-active" id="view-grid" data-view="grid" aria-pressed="true" title="Сетка">▦</button>
+          <button type="button" class="view-btn" id="view-list" data-view="list" aria-pressed="false" title="Список">☰</button>
+        </div>
+      </div>
+    </section>
+
+    <p class="results-info" id="results-info" aria-live="polite"></p>
+
+    <section id="projects-container" class="projects projects--grid" aria-label="Список проектов">
+      <!-- Карточки рендерятся через JS -->
+    </section>
+
+    <div id="empty-state" class="empty-state" hidden>
+      <p class="empty-state__title">Проектов пока нет</p>
+      <p class="empty-state__text">Добавьте первый проект, нажав кнопку выше</p>
+    </div>
+  </main>
+
+  <!-- Модальное окно добавления / редактирования -->
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__content">
+      <header class="modal__header">
+        <h2 id="modal-title" class="modal__title">Новый проект</h2>
+        <button type="button" class="modal__close" data-close aria-label="Закрыть окно">×</button>
+      </header>
+
+      <form id="project-form" class="form" novalidate>
+        <input type="hidden" id="project-id" name="id" value="" />
+
+        <div class="form-group">
+          <label for="title" class="form-label">Название <span class="required" aria-hidden="true">*</span></label>
+          <input type="text" id="title" name="title" class="input" required maxlength="200" placeholder="Например: ToDo приложение" />
+          <span class="form-error" id="error-title" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="description" class="form-label">Описание</label>
+          <textarea id="description" name="description" class="input textarea" rows="4" maxlength="2000" placeholder="Краткое описание проекта…"></textarea>
+          <span class="form-error" id="error-description" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="tech_stack" class="form-label">Стек технологий <span class="required" aria-hidden="true">*</span></label>
+          <input type="text" id="tech_stack" name="tech_stack" class="input" required placeholder="HTML, CSS, JavaScript, Node.js" />
+          <span class="form-hint">Через запятую</span>
+          <span class="form-error" id="error-tech_stack" role="alert"></span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="link" class="form-label">Ссылка</label>
+            <input type="url" id="link" name="link" class="input" placeholder="https://github.com/…" />
+            <span class="form-error" id="error-link" role="alert"></span>
+          </div>
+          <div class="form-group">
+            <label for="date" class="form-label">Дата <span class="required" aria-hidden="true">*</span></label>
+            <input type="date" id="date" name="date" class="input" required />
+            <span class="form-error" id="error-date" role="alert"></span>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn--ghost" data-close>Отмена</button>
+          <button type="submit" class="btn btn--primary" id="btn-submit">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальное окно подтверждения удаления -->
+  <div id="confirm-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="modal__backdrop" data-close-confirm></div>
+    <div class="modal__content modal__content--sm">
+      <header class="modal__header">
+        <h2 id="confirm-title" class="modal__title">Удалить проект?</h2>
+        <button type="button" class="modal__close" data-close-confirm aria-label="Закрыть">×</button>
+      </header>
+      <p class="confirm-text" id="confirm-text">Это действие нельзя отменить.</p>
+      <div class="form-actions">
+        <button type="button" class="btn btn--ghost" data-close-confirm>Отмена</button>
+        <button type="button" class="btn btn--danger" id="btn-confirm-delete">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
